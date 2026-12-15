@@ -116,6 +116,18 @@ class TestErrorPaths:
         assert exc_info.value.code == 1
         assert "not a readable .xlsx file" in capsys.readouterr().err
 
+    def test_non_utf8_csv_exits_1_with_plain_message(self, capsys, tmp_path):
+        # Excel on Windows saves plain "CSV" as cp1252, not UTF-8.
+        bad = tmp_path / "export.csv"
+        bad.write_bytes("name,city\nJos\u00e9,Montr\u00e9al\n".encode("cp1252"))
+        with pytest.raises(SystemExit) as exc_info:
+            main([str(bad)])
+        assert exc_info.value.code == 1
+        err = capsys.readouterr().err
+        assert "export.csv is not UTF-8 text" in err
+        assert "CSV UTF-8" in err
+        assert "codec" not in err
+
 
 # ===================================================================
 # Happy path -- xlsx
