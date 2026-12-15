@@ -128,6 +128,18 @@ class TestErrorPaths:
         assert "CSV UTF-8" in err
         assert "codec" not in err
 
+    def test_annotated_excel_control_char_exits_1_with_message(self, capsys, tmp_path):
+        # .xlsx cannot store most control characters; openpyxl refuses them.
+        bad = tmp_path / "ctl.csv"
+        bad.write_bytes(b"id,note\n1,ok\n2,bad\x0bchar\n")
+        with pytest.raises(SystemExit) as exc_info:
+            main([str(bad), "--output-dir", str(tmp_path), "--format", "annotated-excel"])
+        assert exc_info.value.code == 1
+        err = capsys.readouterr().err
+        assert "control character" in err
+        assert "Traceback" not in err
+        assert not (tmp_path / "ctl_annotated.xlsx").exists()
+
 
 # ===================================================================
 # Happy path -- xlsx

@@ -339,13 +339,26 @@ def main(argv: list[str] | None = None) -> None:
             output_path = html_path
 
     if fmt == "annotated-excel":
+        from openpyxl.utils.exceptions import IllegalCharacterError
+
         from datascope.reports import write_annotated_excel
 
         df = result.dataframe
         headers = list(df.columns)
         source_data = df.values.tolist()
         axl_path = output_dir / f"{input_path.stem}_annotated.xlsx"
-        write_annotated_excel(processed, result.source_metadata, source_data, headers, axl_path)
+        try:
+            write_annotated_excel(processed, result.source_metadata, source_data, headers, axl_path)
+        except IllegalCharacterError:
+            # The value is not stripped to make it fit: output never alters
+            # client values (DECISIONS 2026-09-30).
+            print(
+                "Error: the data contains a control character that an .xlsx file "
+                "cannot store, so the annotated Excel was not written. "
+                "Use --format html, pdf or json for this file.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
         if output_path is None:
             output_path = axl_path
 
