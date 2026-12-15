@@ -70,7 +70,10 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--quiet", "-q",
         action="store_true",
-        help="Suppress stdout summary. Exit code 0 = no critical findings, 1 = critical findings present.",
+        help=(
+            "Suppress stdout summary. Exit code 0 = no critical findings, "
+            "1 = critical findings present or a check failed to run."
+        ),
     )
     parser.add_argument(
         "--max-rows",
@@ -351,6 +354,8 @@ def main(argv: list[str] | None = None) -> None:
         from datascope.models import Severity
 
         has_critical = any(f.severity is Severity.CRITICAL for f in processed)
-        sys.exit(1 if has_critical else 0)
+        # A check that crashed cannot vouch for the data, so exit 0 would
+        # read as "no critical findings" when that was never established.
+        sys.exit(1 if has_critical or failed_checks else 0)
 
     print(_format_summary(processed, result.source_metadata, output_path))

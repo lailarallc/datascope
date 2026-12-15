@@ -89,7 +89,7 @@ datascope data.xlsx --format both
 ### CLI Flags
 
 ```bash
-# Quiet mode — exit code only (0 = no critical, 1 = critical findings)
+# Quiet mode — exit code only (0 = no critical, 1 = critical findings or a check failed to run)
 datascope data.xlsx --quiet
 
 # Verbose mode — full tracebacks on analyzer failures

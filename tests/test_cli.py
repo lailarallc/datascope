@@ -385,6 +385,28 @@ class TestFailedCheckIsDisclosed:
         first_page = " ".join(reader.pages[0].extract_text().split())
         assert "Incomplete report" in first_page and "mixed dates" in first_page
 
+    def test_quiet_exits_1_when_a_check_failed(self, broken_mixed_dates, capsys, tmp_path):
+        # No critical findings in this file, so only the failed check can
+        # make the exit code non-zero.
+        csv_path = _write_csv(tmp_path, """
+            id,name
+            1,a
+            2,b
+        """)
+        with pytest.raises(SystemExit) as exc_info:
+            main([str(csv_path), "--output-dir", str(tmp_path), "--format", "json", "--quiet"])
+        assert exc_info.value.code == 1
+
+    def test_quiet_exits_0_when_clean_and_complete(self, capsys, tmp_path):
+        csv_path = _write_csv(tmp_path, """
+            id,name
+            1,a
+            2,b
+        """)
+        with pytest.raises(SystemExit) as exc_info:
+            main([str(csv_path), "--output-dir", str(tmp_path), "--format", "json", "--quiet"])
+        assert exc_info.value.code == 0
+
     def test_no_failure_means_no_warning(self, capsys, tmp_path):
         main([str(SAMPLE_XLSX), "--output-dir", str(tmp_path), "--format", "html"])
         assert "Incomplete report" not in capsys.readouterr().out
