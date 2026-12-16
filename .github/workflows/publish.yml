@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   # A tag pushed from a red commit must not reach PyPI: run the same lint and
-  # tests as ci.yml first.
+  # tests as ci.yml first. Keep this job in step with ci.yml's test job.
   test:
     runs-on: ubuntu-latest
     strategy:
