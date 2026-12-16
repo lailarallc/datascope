@@ -2,6 +2,20 @@
 
 Durable choices with rationale. Newest on top.
 
+## 2026-12-16 — A CSV value goes to a spreadsheet as a number only if it shows exactly as written
+
+- **Why:** Applies 2026-09-30 to the annotated Excel's CSV path. The DataFrame holds inferred values ("Yes" → True, "1.50" → 1.5); writing those changed the deliverable. A spreadsheet also re-displays some exact numbers ("1.0" → 1, "1e-05" → 1.00E-05) and rounds past 15 digits.
+- **Scope:** `csv_loader.output_cell` / `read_raw_rows`, used by `cli.py` for `--format annotated-excel` on .csv input. Ints: number when `str(value) == raw` and ≤15 digits. Floats: number when raw is a plain decimal (no exponent, no trailing fraction zero), `repr(value) == raw` and ≤15 digits. Everything else, including booleans and whitespace, is written as the raw text. Analysis still uses the inferred DataFrame.
+- **Do not:** write a CSV cell from `result.dataframe` in any spreadsheet output; do not relax the float rule to a repr round-trip alone.
+
+## 2026-12-16 — Batch-run calls (for owner review)
+
+- publish.yml gets its own copy of ci.yml's test job (not a reusable workflow) so the release gate is one readable file; both files carry a "change together" comment. Reversible.
+- Control characters at a CSV cell's edge are not stripped for the annotated Excel (2026-09-30 rule); the one-line error from `review/2026-12-15-cli-error-paths` is the intended outcome.
+- Blank CSV lines still count as rows: dropping them changes reported row counts and needs a disclosure in every report, so left for a deliberate pass.
+- PLAN.md stays in `.dev/`; this pass wrote HANDOFF/DECISIONS/FAILURES at the root, where the latest entries were. Merging the two sets is deferred.
+- Next review set to 2027-01-13 (active project), replacing 2027-03-15 from the 2026-12-15 entry.
+
 ## 2026-09-30 — Output never alters client values, even to neutralize them
 
 - **Why:** datascope reports on the data it received. Prepending `'` or a space to
