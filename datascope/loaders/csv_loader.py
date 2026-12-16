@@ -12,6 +12,7 @@ the Excel loader.
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -100,6 +101,10 @@ def _fit_row(raw_row: list[str], n_cols: int) -> list[str]:
 # A spreadsheet keeps 15 significant digits; a longer number would be rounded.
 _MAX_EXACT_DIGITS = 15
 
+# A decimal a spreadsheet shows as written: no exponent, no trailing zero in
+# the fraction ("1.0" shows as 1, "1e-05" as 1.00E-05).
+_PLAIN_DECIMAL_RE = re.compile(r"-?(?:0|[1-9]\d*)\.\d*[1-9]")
+
 
 def output_cell(raw: str) -> object:
     """Return the value to write for a raw CSV cell in a spreadsheet output.
@@ -116,6 +121,8 @@ def output_cell(raw: str) -> object:
         return raw
     shown = str(value) if isinstance(value, int) else repr(value)
     digits = sum(ch.isdigit() for ch in shown.lstrip("-").lstrip("0."))
+    if isinstance(value, float) and not _PLAIN_DECIMAL_RE.fullmatch(raw):
+        return raw
     if shown == raw and digits <= _MAX_EXACT_DIGITS:
         return value
     return raw
