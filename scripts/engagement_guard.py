@@ -14,7 +14,15 @@ for _f in ("engagement.yml", "engagement.yaml"):
     if os.path.isfile(_f):
         with open(_f, encoding="utf-8-sig") as _fh:
             _txt = _fh.read()
-        if re.search(r"^\s*demo:\s*true\s*$", _txt, re.M):
+        # Demo only when there is exactly one top-level `demo:` line, it says `true`,
+        # and the file is a single YAML document. Duplicate keys or extra documents
+        # could make the real (parsed) value differ, so they block.
+        _demo_lines = re.findall(r"^demo:.*$", _txt, re.M)
+        if (
+            len(_demo_lines) == 1
+            and re.fullmatch(r"demo: *true[ \t]*", _demo_lines[0])
+            and not re.search(r"^(---|\.\.\.)", _txt, re.M)
+        ):
             continue  # demo config -> safe
         sys.stderr.write(
             f"ENGAGEMENT GUARD: active client engagement config present ({_f}). "
