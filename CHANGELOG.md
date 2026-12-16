@@ -2,6 +2,12 @@
 
 All notable changes to datascope are documented here.
 
+## [Unreleased]
+
+### Changed
+- **Python 3.10 support dropped; datascope now requires Python 3.11 or newer.** Python 3.10 reached end of life in October 2026 and no longer gets security fixes. The fixed releases of pillow (13.0.0, which datascope installs through reportlab, with 42 advisories including 5 critical) and filelock need Python 3.11, so a 3.10 install could only get the vulnerable versions. Users on Python 3.10 keep datascope 2.4.2.
+- **pillow is now pinned to 13.0.0 or newer** so every install gets the fixed version, even though it arrives through reportlab.
+
 ## [2.4.2] — 2026-09-30
 
 ### Fixed
