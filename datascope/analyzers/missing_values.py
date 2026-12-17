@@ -1,8 +1,9 @@
 """Missing-value pattern detector.
 
 Scans each column for significant null/blank concentrations and flags
-columns where missingness exceeds a configurable threshold.  Also detects
-rows that are entirely null (likely empty rows from a source extract).
+columns where missingness exceeds a configurable threshold.  Rows that are
+entirely null are not detected separately: they count toward each column's
+null total like any other blank cell.
 
 Produces :class:`~datascope.models.Finding` instances with
 :attr:`~datascope.models.FindingType.MISSING_VALUE_PATTERN`.

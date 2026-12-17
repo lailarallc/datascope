@@ -12,6 +12,7 @@ the Excel loader.
 from __future__ import annotations
 
 import csv
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -92,6 +93,55 @@ def _infer_cell(raw: str) -> object:
     return stripped
 
 
+def _fit_row(raw_row: list[str], n_cols: int) -> list[str]:
+    """Cut or pad a raw CSV row to the header width."""
+    return (raw_row + [""] * max(0, n_cols - len(raw_row)))[:n_cols]
+
+
+# A spreadsheet keeps 15 significant digits; a longer number would be rounded.
+_MAX_EXACT_DIGITS = 15
+
+# A decimal a spreadsheet shows as written: no exponent, no trailing zero in
+# the fraction ("1.0" shows as 1, "1e-05" as 1.00E-05).
+_PLAIN_DECIMAL_RE = re.compile(r"-?(?:0|[1-9]\d*)\.\d*[1-9]")
+
+
+def output_cell(raw: str) -> object:
+    """Return the value to write for a raw CSV cell in a spreadsheet output.
+
+    A number is written as a number only when it reads back exactly as the
+    client wrote it ("12", "3.25"). Anything a spreadsheet would show
+    differently ("1.50", "+5", "Yes", " 7", a 19-digit UPC) is written as the
+    original text, because output never alters client values.
+    """
+    value = _infer_cell(raw)
+    if value is None:
+        return raw or None
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return raw
+    shown = str(value) if isinstance(value, int) else repr(value)
+    digits = sum(ch.isdigit() for ch in shown.lstrip("-").lstrip("0."))
+    if isinstance(value, float) and not _PLAIN_DECIMAL_RE.fullmatch(raw):
+        return raw
+    if shown == raw and digits <= _MAX_EXACT_DIGITS:
+        return value
+    return raw
+
+
+def read_raw_rows(path: Path) -> list[list[str]]:
+    """Return the data rows as raw text, cut or padded like :func:`load_csv`.
+
+    Row *i* here is row *i* of the DataFrame ``load_csv`` builds.
+    """
+    with open(Path(path), encoding="utf-8-sig", newline="") as fh:
+        reader = csv.reader(fh)
+        header = next(reader, None)
+        if header is None:
+            return []
+        n_cols = len(header)
+        return [_fit_row(raw_row, n_cols) for raw_row in reader]
+
+
 def load_csv(path: Path) -> LoaderResult:
     """Read a CSV file with per-cell type inference.
 
@@ -161,8 +211,7 @@ def load_csv(path: Path) -> LoaderResult:
                         too_few += 1
                     if len(malformed_examples) < 5:
                         malformed_examples.append(example)
-                padded = raw_row + [""] * max(0, n_cols - len(raw_row))
-                row = [_infer_cell(padded[i]) for i in range(n_cols)]
+                row = [_infer_cell(raw) for raw in _fit_row(raw_row, n_cols)]
                 inferred_rows.append(row)
                 for i in range(n_cols):
                     col_types[i].append(type(row[i]))

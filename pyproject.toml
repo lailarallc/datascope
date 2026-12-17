@@ -40,9 +40,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/MsShawnP/datascope"
-Repository = "https://github.com/MsShawnP/datascope"
-Issues = "https://github.com/MsShawnP/datascope/issues"
+Homepage = "https://github.com/lailarallc/datascope"
+Repository = "https://github.com/lailarallc/datascope"
+Issues = "https://github.com/lailarallc/datascope/issues"
 
 [project.scripts]
 datascope = "datascope.cli:main"

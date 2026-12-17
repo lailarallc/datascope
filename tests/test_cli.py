@@ -424,3 +424,44 @@ class TestFailedCheckIsDisclosed:
         assert "Incomplete report" not in capsys.readouterr().out
         html = (tmp_path / "sample_mixed_types_diagnostic.html").read_text(encoding="utf-8")
         assert 'class="incomplete"' not in html
+
+
+# ===================================================================
+# Annotated Excel from a CSV keeps each value as the client wrote it
+# ===================================================================
+
+class TestAnnotatedExcelFromCsvKeepsValues:
+
+    def test_values_are_not_rewritten(self, capsys, tmp_path):
+        from openpyxl import load_workbook
+
+        p = tmp_path / "vals.csv"
+        p.write_bytes(
+            b"flag,price,adj,qty,rate,upc,padded,note\n"
+            b"Yes,1.50,+5,12,3.25,1234567890123456789, 7,\n"
+        )
+        main([str(p), "--output-dir", str(tmp_path), "--format", "annotated-excel"])
+        ws = load_workbook(tmp_path / "vals_annotated.xlsx")["Data"]
+        row = [c.value for c in ws[2]]
+        # Text a spreadsheet would reinterpret stays text, byte for byte.
+        assert row[0] == "Yes"
+        assert row[1] == "1.50"
+        assert row[2] == "+5"
+        assert ws["C2"].quotePrefix
+        # Values that round-trip exactly stay numbers.
+        assert row[3] == 12 and isinstance(row[3], int)
+        assert row[4] == 3.25
+        # Over 15 digits a spreadsheet would round it: kept as text.
+        assert row[5] == "1234567890123456789"
+        assert row[6] == " 7"
+        assert row[7] is None
+
+    def test_rows_line_up_with_the_analysis(self, capsys, tmp_path):
+        from openpyxl import load_workbook
+
+        p = tmp_path / "ragged.csv"
+        p.write_bytes(b"sku,qty\nA1,5,EXTRA\n\nA3\n")
+        main([str(p), "--output-dir", str(tmp_path), "--format", "annotated-excel"])
+        ws = load_workbook(tmp_path / "ragged_annotated.xlsx")["Data"]
+        rows = [[c.value for c in r] for r in ws.iter_rows(min_row=2)]
+        assert rows == [["A1", 5], [None, None], ["A3", None]]

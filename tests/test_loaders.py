@@ -457,3 +457,36 @@ class TestCellTypesIntegration:
         assert result.dataframe.at[0, "num"] == 42
         assert isinstance(result.dataframe.at[0, "num"], int)
         assert result.dataframe.at[0, "flag"] is True
+
+
+# ---------------------------------------------------------------------------
+# output_cell: what the annotated Excel writes for a raw CSV cell
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("raw, expected", [
+    ("12", 12),
+    ("-7", -7),
+    ("123456789012345", 123456789012345),  # 15 digits: exact in a spreadsheet
+    ("3.25", 3.25),
+    ("-0.5", -0.5),
+    ("1234567890123456", "1234567890123456"),  # 16 digits would be rounded
+    ("0.1234567890123456", "0.1234567890123456"),
+    ("1.50", "1.50"),
+    ("1.0", "1.0"),  # a spreadsheet shows 1
+    ("100.0", "100.0"),
+    ("-0.0", "-0.0"),
+    ("1e-05", "1e-05"),  # a spreadsheet shows 1.00E-05
+    ("1e+16", "1e+16"),
+    ("+5", "+5"),
+    ("-0", "-0"),
+    ("00123", "00123"),
+    ("Yes", "Yes"),
+    (" 7", " 7"),
+    ("", None),
+])
+def test_output_cell_keeps_client_text(raw, expected):
+    from datascope.loaders.csv_loader import output_cell
+
+    got = output_cell(raw)
+    assert got == expected
+    assert type(got) is type(expected)

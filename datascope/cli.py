@@ -345,7 +345,16 @@ def main(argv: list[str] | None = None) -> None:
 
         df = result.dataframe
         headers = list(df.columns)
-        source_data = df.values.tolist()
+        if ext == ".csv":
+            # The DataFrame holds inferred values ("1.50" -> 1.5, "Yes" ->
+            # True); the deliverable must show what the client sent.
+            from datascope.loaders.csv_loader import output_cell, read_raw_rows
+
+            source_data = [
+                [output_cell(raw) for raw in row] for row in read_raw_rows(input_path)
+            ]
+        else:
+            source_data = df.values.tolist()
         axl_path = output_dir / f"{input_path.stem}_annotated.xlsx"
         try:
             write_annotated_excel(processed, result.source_metadata, source_data, headers, axl_path)

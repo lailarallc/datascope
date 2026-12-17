@@ -3,7 +3,7 @@
 Derived from project audits (2026-05-15, 2026-05-16). See AUDIT.md for rationale.
 
 Tier: Medium
-Current focus: Move 1 DEMO-PROOF — fix demo-killers before sharing with prospects.
+Current focus: Moves 1-4 done. Open work: release 2.5.0 and the 2026-12-16 improvement arc below.
 
 ---
 
@@ -223,7 +223,34 @@ Goal: Deepen the technical moat and expand the addressable audience.
 
 ---
 
+## Improvement arc: 2026-12-16 batch pass
+
+**Goal:** Improvement pass: stop the annotated Excel rewriting CSV values, gate PyPI publishing on tests, clear stale docs.
+
+**Why this arc, why now:** Batch /improve run 2026-12-16 (no owner interview). Open items came from the 2026-12-15 entry below: it deferred (b) CSV value rewriting, (f) ungated publish, (g) stale docs and (h) URL/tree/.gitignore polish, and had not run the required /ce-code-review or gitleaks.
+
+**Tasks:**
+- [x] Annotated Excel from a CSV writes the client's text unless a number reads back exactly (010c09b, d91a3dc)
+- [x] publish.yml runs lint + tests before upload (8ca8b6b, 43550b0)
+- [x] README/pyproject URLs to lailarallc; README tree lines (931dbb0)
+- [x] missing_values docstring overclaim (3fa7ebf)
+- [x] .gitignore *.csv / *.parquet outside samples/ (c26f3f5)
+- [x] ce-code-review over the branch; gitleaks over history and tree
+
+**Out of scope:** (c) delimiter sniffing and (e) the duplicate-ID heuristic: product calls. (d) blank CSV lines / styled-empty Excel rows counted as rows: dropping them changes row counts clients see and needs a disclosure line in every report; deferred. Release 2.5.0 (owner). Merging the workflow files in root and .dev/ into one place. Dependency items (numpy in requirements-dev, pypdf in dev extras, requirements.lock): no dependency changes in batch runs. Fidelity test for PDF/xlsx. Branch cleanup (owner).
+
+**Definition of done:** `datascope x.csv --format annotated-excel` keeps "Yes", "1.50", "+5", "1.0", "1e-05" and a 19-digit UPC as text and 12 / 3.25 as numbers (tests/test_cli.py TestAnnotatedExcelFromCsvKeepsValues, tests/test_loaders.py test_output_cell_keeps_client_text); publish.yml `publish` job `needs: test`; `grep MsShawnP README.md pyproject.toml` returns nothing; full suite green.
+
+---
+
 ## Improvement History
+
+### 2026-12-16 — Improvement pass
+- **Trigger:** scheduled review (batch run, no owner interview)
+- **What was reviewed:** code, tests, workflow files, CI, docs; ce-code-review (correctness, testing, maintainability, project-standards, kieran-python, adversarial, learnings) on the branch; gitleaks over 117 commits and the tree (clean); security pass by hand.
+- **What was fixed:** (branch `claude/improve-2026-12-16`, not merged) annotated Excel from a CSV no longer rewrites client values; publish.yml gated on lint + tests; lailarallc URLs and README tree; missing_values docstring; .gitignore for CSV/Parquet. Tests 388 → 409 passed.
+- **Deferred:** see the 2026-12-16 arc "Out of scope". Still open from 2026-12-15: release 2.5.0, merge `review/2026-12-15-cli-error-paths`.
+- **Next review:** 2027-01-13 (active: commits 2026-12-15 and 2026-12-16)
 
 ### 2026-12-15 — Improvement pass
 - **Trigger:** scheduled review (batch run, no owner interview)

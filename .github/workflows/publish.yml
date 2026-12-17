@@ -9,7 +9,26 @@ permissions:
   contents: read
 
 jobs:
+  # A tag pushed from a red commit must not reach PyPI: run the same lint and
+  # tests as ci.yml first. Keep this job in step with ci.yml's test job.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: |
+          python -m pip install --upgrade pip setuptools
+          pip install -e ".[dev]"
+      - run: ruff check datascope/ tests/
+      - run: pytest tests/ -q
+
   publish:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       id-token: write
