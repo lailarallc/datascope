@@ -2,6 +2,18 @@
 
 Session-to-session continuity. Newest entry on top.
 
+## 2026-12-16 22:17
+
+**What changed:** PyPI now serves datascope-dq 2.5.0, not 2.4.2. Released 2026-12-16: tag v2.5.0, PR #14 (merge 6de0cd9).
+
+**Why:** The entries below still say "PyPI still serves 2.4.2". 2.5.0 ships the Python 3.10 drop and the pillow>=13.0.0 floor (#13), the CLI error-path fixes (#10), the /improve branch (#12) and the 2026-10-02 DD/MM and malformed-row fixes.
+
+**State:** main green on 3.11/3.12; publish workflow green (trusted publishing). Installed from PyPI and run on a sample on Python 3.11.15 and 3.12.13: exit 0, pillow 13.0.0. The improve entry's "Needs you" 1 (release) and 2 (merge the review branch) are done; 3 and 4 still open.
+
+**Next:** Raise ruff target-version to py311 and fix UP017 in datascope/reports/html.py:124, as its own PR (NEEDS-YOU #151).
+
+---
+
 ## 2026-12-16 — /improve batch pass
 
 **Branch / worktree:** `claude/improve-2026-12-16` at `C:\Users\mssha\projects\datascope-improve-2026-12-16`. Local commits only; not pushed, not merged.
