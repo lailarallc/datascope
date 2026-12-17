@@ -2,11 +2,26 @@
 
 All notable changes to datascope are documented here.
 
-## [Unreleased]
+## [2.5.0] — 2026-12-16
 
 ### Changed
 - **Python 3.10 support dropped; datascope now requires Python 3.11 or newer.** Python 3.10 reached end of life in October 2026 and no longer gets security fixes. The fixed releases of pillow (13.0.0, which datascope installs through reportlab, with 42 advisories including 5 critical) and filelock need Python 3.11, so a 3.10 install could only get the vulnerable versions. Users on Python 3.10 keep datascope 2.4.2.
 - **pillow is now pinned to 13.0.0 or newer** so every install gets the fixed version, even though it arrives through reportlab.
+
+### Fixed
+- **Clean DD/MM/YYYY date columns no longer report two date formats.** Each value was pinned to the first pattern that fit, and MM/DD is tried first, so 05/01/2026 counted as MM/DD while 15/01/2026 counted as DD/MM. An ambiguous value now follows the format with the most support in its column. Real MM/DD-vs-DD/MM mixes are still found.
+- **CSV rows with too many or too few fields are now a critical finding.** The loader cut long rows and padded short ones without saying so, so an unquoted comma could drop a client value silently. Rows still load the same way; a new `MALFORMED_ROWS` finding reports the count and the first lines affected.
+- **Annotated Excel from a CSV keeps values as the client wrote them.** It wrote the inferred values, so `Yes` became TRUE, `1.50` became 1.5, `+5` became 5, `1.0` and `1e-05` became numbers, and a 19-digit UPC was rounded. A cell now stays a number only when it reads back exactly as written and fits in 15 digits.
+- **Annotated Excel exits with a one-line error on control characters** instead of an openpyxl traceback. The value is not stripped.
+- **`--quiet` exits 1 when a check failed to run**, not 0, so a crashed check no longer reads as "no critical findings".
+- **A non-UTF-8 CSV exits with a plain message** that names the file and how to re-save it, instead of a raw codec error.
+- **Semibold and bold text in HTML reports now renders at its weight.** The embedded font declared one Regular file for weights 400-700; a real SemiBold file is now embedded.
+
+### Other
+- The publish workflow runs lint and tests before uploading to PyPI.
+- README and package URLs point at github.com/lailarallc/datascope.
+- Vendored deploy guard updated from lailara-engagement.
+- `samples/output/` regenerated for 2.5.0 (version and date only).
 
 ## [2.4.2] — 2026-09-30
 
