@@ -70,7 +70,10 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--quiet", "-q",
         action="store_true",
-        help="Suppress stdout summary. Exit code 0 = no critical findings, 1 = critical findings present.",
+        help=(
+            "Suppress stdout summary. Exit code 0 = no critical findings, "
+            "1 = critical findings present or a check failed to run."
+        ),
     )
     parser.add_argument(
         "--max-rows",
@@ -336,6 +339,8 @@ def main(argv: list[str] | None = None) -> None:
             output_path = html_path
 
     if fmt == "annotated-excel":
+        from openpyxl.utils.exceptions import IllegalCharacterError
+
         from datascope.reports import write_annotated_excel
 
         df = result.dataframe
@@ -351,7 +356,18 @@ def main(argv: list[str] | None = None) -> None:
         else:
             source_data = df.values.tolist()
         axl_path = output_dir / f"{input_path.stem}_annotated.xlsx"
-        write_annotated_excel(processed, result.source_metadata, source_data, headers, axl_path)
+        try:
+            write_annotated_excel(processed, result.source_metadata, source_data, headers, axl_path)
+        except IllegalCharacterError:
+            # The value is not stripped to make it fit: output never alters
+            # client values (DECISIONS 2026-09-30).
+            print(
+                "Error: the data contains a control character that an .xlsx file "
+                "cannot store, so the annotated Excel was not written. "
+                "Use --format html, pdf or json for this file.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
         if output_path is None:
             output_path = axl_path
 
@@ -360,6 +376,8 @@ def main(argv: list[str] | None = None) -> None:
         from datascope.models import Severity
 
         has_critical = any(f.severity is Severity.CRITICAL for f in processed)
-        sys.exit(1 if has_critical else 0)
+        # A check that crashed cannot vouch for the data, so exit 0 would
+        # read as "no critical findings" when that was never established.
+        sys.exit(1 if has_critical or failed_checks else 0)
 
     print(_format_summary(processed, result.source_metadata, output_path))

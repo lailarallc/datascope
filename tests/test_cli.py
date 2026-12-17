@@ -116,6 +116,30 @@ class TestErrorPaths:
         assert exc_info.value.code == 1
         assert "not a readable .xlsx file" in capsys.readouterr().err
 
+    def test_non_utf8_csv_exits_1_with_plain_message(self, capsys, tmp_path):
+        # Excel on Windows saves plain "CSV" as cp1252, not UTF-8.
+        bad = tmp_path / "export.csv"
+        bad.write_bytes("name,city\nJos\u00e9,Montr\u00e9al\n".encode("cp1252"))
+        with pytest.raises(SystemExit) as exc_info:
+            main([str(bad)])
+        assert exc_info.value.code == 1
+        err = capsys.readouterr().err
+        assert "export.csv is not UTF-8 text" in err
+        assert "CSV UTF-8" in err
+        assert "codec" not in err
+
+    def test_annotated_excel_control_char_exits_1_with_message(self, capsys, tmp_path):
+        # .xlsx cannot store most control characters; openpyxl refuses them.
+        bad = tmp_path / "ctl.csv"
+        bad.write_bytes(b"id,note\n1,ok\n2,bad\x0bchar\n")
+        with pytest.raises(SystemExit) as exc_info:
+            main([str(bad), "--output-dir", str(tmp_path), "--format", "annotated-excel"])
+        assert exc_info.value.code == 1
+        err = capsys.readouterr().err
+        assert "control character" in err
+        assert "Traceback" not in err
+        assert not (tmp_path / "ctl_annotated.xlsx").exists()
+
 
 # ===================================================================
 # Happy path -- xlsx
@@ -372,6 +396,28 @@ class TestFailedCheckIsDisclosed:
         reader = pypdf.PdfReader(tmp_path / "sample_mixed_types_diagnostic.pdf")
         first_page = " ".join(reader.pages[0].extract_text().split())
         assert "Incomplete report" in first_page and "mixed dates" in first_page
+
+    def test_quiet_exits_1_when_a_check_failed(self, broken_mixed_dates, capsys, tmp_path):
+        # No critical findings in this file, so only the failed check can
+        # make the exit code non-zero.
+        csv_path = _write_csv(tmp_path, """
+            id,name
+            1,a
+            2,b
+        """)
+        with pytest.raises(SystemExit) as exc_info:
+            main([str(csv_path), "--output-dir", str(tmp_path), "--format", "json", "--quiet"])
+        assert exc_info.value.code == 1
+
+    def test_quiet_exits_0_when_clean_and_complete(self, capsys, tmp_path):
+        csv_path = _write_csv(tmp_path, """
+            id,name
+            1,a
+            2,b
+        """)
+        with pytest.raises(SystemExit) as exc_info:
+            main([str(csv_path), "--output-dir", str(tmp_path), "--format", "json", "--quiet"])
+        assert exc_info.value.code == 0
 
     def test_no_failure_means_no_warning(self, capsys, tmp_path):
         main([str(SAMPLE_XLSX), "--output-dir", str(tmp_path), "--format", "html"])

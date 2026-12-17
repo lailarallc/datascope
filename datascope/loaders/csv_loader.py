@@ -162,7 +162,7 @@ def load_csv(path: Path) -> LoaderResult:
     FileNotFoundError
         If *path* does not exist.
     ValueError
-        If the file is empty (no header row) or malformed.
+        If the file is malformed or is not UTF-8 text.
     """
     path = Path(path)
     if not path.exists():
@@ -216,6 +216,14 @@ def load_csv(path: Path) -> LoaderResult:
                 for i in range(n_cols):
                     col_types[i].append(type(row[i]))
 
+    except UnicodeDecodeError as exc:
+        # Excel on Windows saves plain "CSV" in the system code page (cp1252),
+        # so any accented character breaks UTF-8 decoding. The encoding is not
+        # guessed: a wrong guess would put wrong characters in the report.
+        raise ValueError(
+            f"{path.name} is not UTF-8 text. If it was saved from Excel, "
+            f"re-save it as 'CSV UTF-8 (Comma delimited)' and try again."
+        ) from exc
     except csv.Error as exc:
         raise ValueError(f"Malformed CSV: {exc}") from exc
 
