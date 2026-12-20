@@ -66,3 +66,15 @@ datascope work. fleet-ops baseline now down to 1 pre-existing red (`lailara-inta
 baseline red: `lailara-intake` deploy fails on npm ERESOLVE (wrangler@3.90.0 wants
 `@cloudflare/workers-types@^4`, project pins `^5`) — align versions, redeploy. That
 work lives in the lailara-intake repo, not here.
+
+## 2026-12-20 16:43
+
+**What changed:** ruff target-version py311, UP017 fixed (PR #16, 7b26f17)
+
+**Why:** OPEN-ITEMS #33: requires-python is >=3.11.
+
+**State:** 413 tests pass, ruff clean, CI green on 3.11 and 3.12. No release (publish runs on v* tags only).
+
+**Next:** Nothing open from this change.
+
+---
