@@ -121,7 +121,7 @@ def write_html(
     # generator tag change every run and defeats any byte-lock on the output.
     _sde = os.environ.get("SOURCE_DATE_EPOCH")
     _dt = (
-        datetime.datetime.fromtimestamp(int(_sde), tz=datetime.timezone.utc)
+        datetime.datetime.fromtimestamp(int(_sde), tz=datetime.UTC)
         if _sde
         else datetime.datetime.now()
     )
