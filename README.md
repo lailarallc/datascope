@@ -1,9 +1,9 @@
 # datascope
 
 [![PyPI version](https://img.shields.io/pypi/v/datascope-dq)](https://pypi.org/project/datascope-dq/)
-[![CI](https://github.com/MsShawnP/datascope/actions/workflows/ci.yml/badge.svg)](https://github.com/MsShawnP/datascope/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/pypi/pyversions/datascope-dq)](https://pypi.org/project/datascope-dq/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/MsShawnP/datascope/blob/main/LICENSE)
+[![CI](https://github.com/lailarallc/datascope/actions/workflows/ci.yml/badge.svg)](https://github.com/lailarallc/datascope/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/pypi/pyversions/datascope-dq)](https://pypi.org/project/datascope-dq/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/lailarallc/datascope/blob/main/LICENSE)
 
 **PyPI:** `pip install datascope-dq`
 
@@ -44,7 +44,7 @@ pip install datascope-dq[parquet]
 Or install from source:
 
 ```bash
-git clone https://github.com/MsShawnP/datascope.git
+git clone https://github.com/lailarallc/datascope.git
 cd datascope
 pip install -e .
 ```
@@ -89,7 +89,7 @@ datascope data.xlsx --format both
 ### CLI Flags
 
 ```bash
-# Quiet mode — exit code only (0 = no critical, 1 = critical findings)
+# Quiet mode — exit code only (0 = no critical, 1 = critical findings or a check failed to run)
 datascope data.xlsx --quiet
 
 # Verbose mode — full tracebacks on analyzer failures
@@ -168,7 +168,7 @@ The analysis pipeline:
 datascope/
 ├── loaders/            # Excel, CSV, and Parquet with cell-level type tracking
 │   ├── excel.py        # openpyxl-based, preserves per-cell Python types
-│   ├── csv_loader.py   # Raw string inference with regex-accelerated datetime detection
+│   ├── csv_loader.py   # Raw string inference; dates stay text so mixed formats show
 │   ├── parquet.py      # Arrow schema → Python type mapping (optional pyarrow)
 │   └── base.py         # Extension-based dispatch
 ├── analyzers/          # Seven detectors, each returns list[Finding]
@@ -176,7 +176,8 @@ datascope/
 │   ├── sentinel.py
 │   ├── format_check.py # Leading zeros + mixed dates
 │   ├── cardinality.py  # Near-constant + duplicate IDs
-│   └── missing_values.py
+│   ├── missing_values.py
+│   └── row_structure.py # CSV rows with too many or too few fields
 ├── findings/           # Severity classifier + NL template engine
 │   ├── severity.py     # Impact-based classification rules
 │   ├── templates.py    # Plain-English templates per finding type
@@ -193,7 +194,7 @@ datascope/
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11+
 - pandas >= 2.0
 - openpyxl >= 3.1
 - reportlab >= 4.0

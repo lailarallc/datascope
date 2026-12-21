@@ -7,11 +7,12 @@ on:
     branches: [main]
 
 jobs:
+  # publish.yml repeats this job as its release gate; change both together.
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.11", "3.12"]
 
     steps:
       - uses: actions/checkout@v5

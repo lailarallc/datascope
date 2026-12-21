@@ -20,10 +20,15 @@ ENV/
 *.pdf
 *.xlsx
 *.xls
+# Client data files: datascope is run on them, they never belong in git.
+*.csv
+*.parquet
 
 # Allow committed sample inputs/outputs
 !samples/**/*.xlsx
 !samples/**/*.pdf
+!samples/**/*.csv
+!samples/**/*.parquet
 
 # OS
 .DS_Store

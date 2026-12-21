@@ -12,7 +12,12 @@
 set -e
 for f in engagement.yml engagement.yaml; do
   if [ -f "$f" ]; then
-    if grep -Eq '^[[:space:]]*demo:[[:space:]]*true[[:space:]]*$' "$f"; then
+    # Demo only when there is exactly one top-level `demo:` line, it says `true`, and
+    # the file is a single YAML document. Duplicate keys or extra documents block.
+    demo_lines=$(tr -d '\r' < "$f" | grep -c '^demo:' || true)
+    if [ "$demo_lines" = 1 ] \
+      && tr -d '\r' < "$f" | grep -Eq '^demo: *true[[:blank:]]*$' \
+      && ! tr -d '\r' < "$f" | grep -Eq '^(---|\.\.\.)'; then
       continue   # demo config -> safe
     fi
     echo "ENGAGEMENT GUARD: active client engagement config present ($f)." >&2
