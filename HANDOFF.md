@@ -78,3 +78,15 @@ work lives in the lailara-intake repo, not here.
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-20 22:18
+
+**What changed:** README footer updated to the current Lailara line (PR #9, 8792186)
+
+**Why:** The PR from 2026-12-12 was still open; main had the old footer.
+
+**State:** Main is current. CI and CodeQL passed on the updated branch. README text only, no release, so PyPI shows the old footer until the next version.
+
+**Next:** Nothing open from this change.
+
+---
