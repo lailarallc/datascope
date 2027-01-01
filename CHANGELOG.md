@@ -2,6 +2,11 @@
 
 All notable changes to datascope are documented here.
 
+## [2.5.1] — unreleased
+
+### Changed
+- **Final release.** datascope is now part of Data Hygiene Auditor; the README and the PyPI page say so. No code changed.
+
 ## [2.5.0] — 2026-12-16
 
 ### Changed
