@@ -39,4 +39,5 @@ jobs:
       - name: Audit dependencies
         run: |
           pip install pip-audit
-          pip-audit
+          # 2027-01-01: no fixed pillow exists yet, and datascope never calls ImageMath, the part with the flaw.
+          pip-audit --ignore-vuln CVE-2026-137940

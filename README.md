@@ -5,6 +5,8 @@
 [![Python 3.11+](https://img.shields.io/pypi/pyversions/datascope-dq)](https://pypi.org/project/datascope-dq/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/lailarallc/datascope/blob/main/LICENSE)
 
+**datascope is now part of [Data Hygiene Auditor](https://github.com/lailarallc/data-hygiene-auditor).** Three of its checks moved there: leading zeros, repeated IDs and uneven CSV rows. This package stays on PyPI so existing installs keep working, and it gets no more updates. For new work: `pip install data-hygiene-auditor`
+
 **PyPI:** `pip install datascope-dq`
 
 Data created upstream — by manufacturing teams entering UPCs, inventory staff assigning product codes, offshore developers choosing column types — silently breaks systems downstream. A product code with letters where EDI expects numbers. Fifteen "N/A" strings buried in 500 numeric rows that pandas silently drops, skewing every calculation by 3%.
